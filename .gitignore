@@ -1,0 +1,6 @@
+# local run artifacts and evidence - never commit real captures/logs/backups
+evidence/
+*.log
+backup/
+.env
+config.json
