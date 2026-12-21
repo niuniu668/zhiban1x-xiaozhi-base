@@ -1,18 +1,22 @@
-# 智伴 1X（GS705B）极简小智初始版 · 部署包
+# 智伴 1X（GS705B）小智纯对话版（sair 4.2.6）· 部署包
 
 > 仅用于用户自有的智伴 1X（GS705B）。这是**用户态 `/var/upgrade` 部署包**，不是整机线刷固件镜像；不改只读 rootfs、`launcher`、`manager`、NAND 原始分区或 bootloader。
 
-本包是“最初的小智对话版本”：只部署社区小智·智伴的初始语音助手 `sair 4.1.5` + 仅回环监听的 `xwebd 1.6.3-loopback`，加无 telnet 的最小开机钩子。不包含校园网、网络播放器/点歌台/电脑投送、agent、DSH/AI 副屏或第三方插件。
+> **版本更新说明**：当前 `main` 自 2026-12-21 起为 **`sair 4.2.6` + `xwebd 1.6.3-loopback` 小智纯对话版**。旧的 `sair 4.1.5` 极简初始包只保留在 Git 历史 commit `5481285`，**请勿按旧版使用**。
+
+本仓库现在发布的是用户当前小智核心版本 **`sair 4.2.6` + 仅回环监听的 `xwebd 1.6.3-loopback`** 的纯对话裁剪包，加无 telnet 的最小开机钩子；它不是旧的 4.1.5 初始基线。只保留小智对话，不包含校园网、网络播放器/点歌台/电脑投送、`sair_agent`、DSH/AI 副屏或第三方插件。
+
+`sair 4.2.6` 二进制本身包含音乐播放相关代码路径，但本包不部署 `music-web`、`sair_agent`、Navidrome/网络播放器、校园网或 AI 面板，也不提供、不配置任何额外服务。如 4.2.6 运行时在 `/var/upgrade` 产生 `.mem_probe.log` / `.mem_phase.log`，那是上游自带的诊断日志（回滚清单已包含删除它们）。
 
 > **给正在换电脑/新账号的朋友**：完整零基础上手步骤见 [`docs/WINDOWS_SETUP.md`](docs/WINDOWS_SETUP.md)。**不需要、也不包含任何旧设备已绑定的账号、激活码、`ws_token` 或旧配置**；部署完成后请用**你自己的 `xiaozhi.me` 账号**激活并关闭 OTA，详见该文档第 7 节。
 
-> **为什么 xwebd 用 1.6.3-loopback 而不是 1.6.0**：1.6.0 对局域网监听 `0.0.0.0:8080` 且无认证；回环版从 1.6.3 源码只改监听地址为 `127.0.0.1`（其余逻辑不变），保留小智激活/状态/控制能力，避免家里同网段设备访问无认证管理口。历史验证中 `sair 4.1.5 + xwebd 1.6.3`（上游绑定版本）可工作；`4.1.5 + 1.6.3-loopback` 这一组合在旧设备未单独实测，所以每台新设备必须按 G0–G3 实机验证，失败时按回滚/降级处理。
+> **为什么 xwebd 用 1.6.3-loopback 而不是 1.6.0**：1.6.0 对局域网监听 `0.0.0.0:8080` 且无认证；回环版从 1.6.3 源码只改监听地址为 `127.0.0.1`（其余逻辑不变），保留小智激活/状态/控制能力，避免家里同网段设备访问无认证管理口。`sair 4.2.6 + xwebd 1.6.3-loopback` 是历史设备上实际运行过的小智核心组合（旧设备上另外叠加的校园网/播放器/agent/AI 副屏已全部剔除，不在本包内）；即便如此，每台新设备仍必须按 G0–G3 逐项实机验收，失败时按回滚/降级处理。
 
 ## 包含内容
 
 | 文件 | 目标位置 | 大小 (B) | MD5 | SHA-256 | 说明 |
 |---|---|---:|---|---|---|
-| `sair` | `/var/upgrade/sair` | 973,528 | `dd030d83a19c3c81cbbced502d0f1a2b` | `3845ed58806d988fe41aff1e7ebbdfde7772a1c429fee99b17c7de4ab2003e86` | 上游 `moyu929/xiaozhi-zhiban` main 4.1.5 预编译语音助手 |
+| `sair` | `/var/upgrade/sair` | 977,640 | `3b0304f426c52eaace2b83277c1b2465` | `483b393967d705bdb3c7ba0e37d55618281f0ce484c6e619f6883f9a0a5ceed6` | 来自 `tojoevan/xiaozhi-zhiban-1x` main `a09991b` 的 4.2.6 预编译语音助手（MIT；基于 `moyu929/xiaozhi-zhiban`） |
 | `xwebd` | `/var/upgrade/xwebd` | 133,820 | `a599d9ca1795a744fed93ee2fb73a6ad` | `7214a05f4655ee65d06053d113a26cc805caa380ead1d0ad8bc3045f80305e8b` | `1.6.3-loopback`：`deploy-staging\xwebd_loopback_163`（同 `work\xwebd_loopback\out\xwebd`），相对上游 1.6.3 仅监听地址改为 `127.0.0.1` |
 | `boot_watchdog.sh` | `/var/upgrade/boot_watchdog.sh` | 4,446 | `a57e4fe9db48d017975cdedea8914bd6` | `b1f7e387d4f9f83f4cb5355f8808d137fed68402d8e9232c7fcc712bba4a022a` | 上游看门狗加固版：去掉紧急重置模板里的 telnet 行；LF-only |
 | `test.sh` | `/var/upgrade/test.sh` | 247 | `38d72c80c6c18410b7c396a9c65b30bd` | `c72877a7c5ddb59688aaaa7997f1f5182aceb7237d23a07fdd46b99be3e57470` | 最小自启：仅拉起 `xwebd` 与 `boot_watchdog.sh`；无 telnet；LF-only |
@@ -69,7 +73,7 @@
 
 新设备必须先通过**原厂系统自己的设置界面**接入可用的 **2.4 GHz Wi-Fi**，确认已经拿到 IP 且外网可达（例如 `adb shell "ifconfig wlan0"` 有 `inet addr:...`；必要时从设备 ping 网关/外网）。原厂系统正常运行时 `wpa_supplicant` 已在跑，因此应可在原厂 UI 配网；若原厂界面无法配网，停下再定，不要盲目用 ADB 写 `wpa` 配置。
 
-**为什么必须先连 Wi-Fi**：自定义 `sair 4.1.5` 在无 Wi-Fi 时可能阻塞到原厂软看门狗约 50 秒超时并整机重启，反复短命启动会触发 `boot_watchdog.sh` 紧急清理（删除 `sair`/`xwebd`/`sair_backup` 并重写 `test.sh`）。在改名为 `sair`/`test.sh` 并被重启之前，自定义 `sair` 不会生效；**Wi-Fi 未通过前不要执行最终改名和重启**。`deploy.ps1 -Mode Deploy` 会在上传前再次检查 `wlan0` 的 IP/carrier，不通过直接拒绝。
+**为什么必须先连 Wi-Fi**：自定义 `sair 4.2.6` 在无 Wi-Fi 时可能阻塞到原厂软看门狗约 50 秒超时并整机重启，反复短命启动会触发 `boot_watchdog.sh` 紧急清理（删除 `sair`/`xwebd`/`sair_backup` 并重写 `test.sh`）。在改名为 `sair`/`test.sh` 并被重启之前，自定义 `sair` 不会生效；**Wi-Fi 未通过前不要执行最终改名和重启**。`deploy.ps1 -Mode Deploy` 会在上传前再次检查 `wlan0` 的 IP/carrier，不通过直接拒绝。
 
 ### G3 供电与稳定性
 
@@ -142,7 +146,7 @@ foreach ($f in 'sair','xwebd','boot_watchdog.sh','test.sh','use_limit_exhausted.
    & $adb shell "busybox wget -qO- http://127.0.0.1:8080/api/version; echo; busybox wget -qO- http://127.0.0.1:8080/api/assistant/status; echo"
    ```
    注意第二条会返回含 `ws_token` 等敏感字段的 JSON：**不要把原文粘贴到聊天/报告/Issue**；只看 `running/version/state/activated` 等字段，或让 `deploy.ps1 -Mode Verify` 写入脱敏的 `verify_assistant_status_safe.json`。
-   期望：version 为 `1.6.3-loopback`；assistant status 含 `running:true`、`version:"4.1.5"`（激活前 state 可能不是 Idle；绑定并激活正常后到 `Idle`）。
+   期望：version 为 `1.6.3-loopback`；assistant status 含 `running:true`、`version:"4.2.6"`（激活前 state 可能不是 Idle；绑定并激活正常后到 `Idle`）。
 4. **回环绑定、无 telnet/23**：
    ```powershell
    & $adb shell "cat /proc/net/tcp; cat /var/upgrade/xwebd_persist.conf; ps w | grep -E '[t]elnetd|[i]pgw|[s]air_agent|[m]usic-web|[d]sh_disp'"
@@ -173,15 +177,16 @@ foreach ($f in 'sair','xwebd','boot_watchdog.sh','test.sh','use_limit_exhausted.
 
 - **回环版安全边界**：`xwebd 1.6.3-loopback` 只监听 `127.0.0.1:8080`，家庭局域网其他主机不能直接访问，但能通过 USB ADB 的人仍可控制设备。**不要降级使用 1.6.0 并暴露到不可信网络；做端口映射更禁止**。回环版相对原版依赖更大（静态 musl，133,820 B），要关注 RSS/MemFree。
 - **telnet**：`test.sh` 与加固 `boot_watchdog.sh` 无 telnet 启动；`xwebd_persist.conf` 预置 `telnet=0`。部署后仍须按验收第 4 项检查无 telnetd/23；若有人/脚本经本机接口或手改持久化配置把 telnet 设为 1，回环版会重新开启它，验收时确认该文件没有被改写。
-- **Wi-Fi**：sair 4.1.5 在无 Wi-Fi 时存在 50 秒看门狗重启循环；必须先连 2.4 GHz Wi-Fi 且确认 IP/外网后再让自定义 sair 生效并重启。路由器换网/改密码需在原厂可用时更新，否则可能循环重启。
+- **Wi-Fi**：sair 4.2.6 在无 Wi-Fi 时存在 50 秒看门狗重启循环；必须先连 2.4 GHz Wi-Fi 且确认 IP/外网后再让自定义 sair 生效并重启。路由器换网/改密码需在原厂可用时更新，否则可能循环重启。
 - **看门狗**：只按 120 秒存活启发式计数，不能防脚本/vfat 损坏；首次开机/每次重启后至少等 150 秒再验证；不要在 120 秒内连续重启多次。
 - **vfat 权限与损坏风险**：`/var/upgrade` 是 vfat，`chmod` 可能不生效；历史设备实测该分区上的二进制可执行，但每台新机仍以实际启动为准。异常断电可能损坏 vfat 文件，必须保留外部备份。
 - **激活/云端**：需要用户自行到 `xiaozhi.me` 绑定、配置智能体并关闭 OTA；不包含账号/凭据。此包不保证云端长期可用；不要复用高价值账号密码，不要把 `ws_token`/激活缓存/完整日志公开。
-- **未上机声明**：历史设备同版本已验证 `sair 4.1.5` 对话链路；`1.6.3-loopback` 与 `4.1.5` 的组合以及每台新设备的实际生效，必须在设备可见后完成 G0–G3 验收才可宣称完成。若设备不可见，本包只是候选交付物，不算“已刷好”。
+- **未上机声明**：历史设备已验证 `sair 4.2.6 + xwebd 1.6.3-loopback` 的核心组合；GitHub 上的本包未向任何新设备写入，每台新设备仍须在设备可见后完成 G0–G3 实机验收才可宣称完成。若设备不可见，本包只是候选交付物，不算“已刷好”。
 
 ## 来源、许可与上游
 
-- `sair 4.1.5`、`boot_watchdog.sh`、`test.sh`、`use_limit_exhausted.mp3` 来自开源项目 [moyu929/xiaozhi-zhiban](https://github.com/moyu929/xiaozhi-zhiban)（MIT License）。
-- `xwebd 1.6.3-loopback` 由 [tojoevan/xiaozhi-zhiban-1x](https://github.com/tojoevan/xiaozhi-zhiban-1x) 1.6.3 源码静态构建，相对上游仅把监听地址改为 `127.0.0.1`（MIT License）。
+- `sair 4.2.6` 来自 [tojoevan/xiaozhi-zhiban-1x](https://github.com/tojoevan/xiaozhi-zhiban-1x) main `a09991b`（`device/assistant/prebuilt/sair`，MIT License；该项目基于 [moyu929/xiaozhi-zhiban](https://github.com/moyu929/xiaozhi-zhiban)）。
+- `xwebd 1.6.3-loopback` 由 tojoevan/xiaozhi-zhiban-1x 的 1.6.3 源码静态构建，相对上游仅把监听地址改为 `127.0.0.1`（MIT License）。
+- `boot_watchdog.sh`、`test.sh`、`use_limit_exhausted.mp3` 来自上游/本包既有的加固初始件（上游 [moyu929/xiaozhi-zhiban](https://github.com/moyu929/xiaozhi-zhiban)，MIT License；`boot_watchdog.sh` 为去 telnet 加固版）。
 - 本仓库的文档、打包与 `deploy.ps1` 同样采用 MIT License（见 [LICENSE](LICENSE)）；上游二进制/代码版权归其作者。
 - 本项目与智伴、小智官方无关；请只对你自己拥有处置权的设备使用，并遵守所在地区法律和学校/单位网络规定。

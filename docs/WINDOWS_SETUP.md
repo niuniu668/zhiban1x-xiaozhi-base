@@ -1,7 +1,7 @@
-# 新电脑零基础上手：给智伴 1X 装“极简小智初始版”
+# 新电脑零基础上手：给智伴 1X 装“小智纯对话版（sair 4.2.6）”
 
 > 适用设备：**智伴教育机器人 1X（内部型号 GS705B）**，运行原厂系统、可正常开机。
-> 目标：只保留**小智语音对话**的初始用户态版本。
+> 目标：安装当前的**小智纯对话版**用户态包（`sair 4.2.6` + `xwebd 1.6.3-loopback`），只保留小智语音对话。旧的 4.1.5 初始包仅存于 Git 历史，请勿使用。
 > **明确不装**：校园网认证、网络播放器/点歌台/电脑投送、`sair_agent`、DSH/AI 副屏、提醒中心、launcher 替换、插件。
 > 本仓库**不包含任何账号、激活码、`ws_token`、绑定缓存或旧设备配置**；激活时请使用**你自己的小智账号**。
 
@@ -239,19 +239,20 @@ $adb = 'C:\platform-tools\adb.exe'
 
 ## 10. 常见问题与证明边界
 
-- **为什么先连 Wi-Fi 再刷？** `sair 4.1.5` 在没有 Wi-Fi 时会等待网络，约 50 秒触发原厂软看门狗重启；反复短命启动会触发 `boot_watchdog.sh` 清理。所有步骤中，只有 `test.sh`/`sair` 改名并重启后才启用自定义栈，所以 Wi-Fi 未就绪时停在 `.zbase_new` 阶段是安全的。
-- **为什么不是最开始那种 1.6.0 xwebd？** 1.6.0 对整个局域网开放无认证 8080，是安全风险。回环版仅绑定 `127.0.0.1`，小智对话功能相同，代价是激活码/状态只能通过 USB ADB 读取。
-- **能只听歌/看电视/接校园网吗？** 不能，本包故意不包含这些组件。本包只解决小智语音对话初始版本；不要混装 `music-web`、`sair_agent`、`ipgw_boot.sh`、`dsh_disp`、launcher 等。
+- **为什么先连 Wi-Fi 再刷？** `sair 4.2.6` 在没有 Wi-Fi 时会等待网络，约 50 秒触发原厂软看门狗重启；反复短命启动会触发 `boot_watchdog.sh` 清理。所有步骤中，只有 `test.sh`/`sair` 改名并重启后才启用自定义栈，所以 Wi-Fi 未就绪时停在 `.zbase_new` 阶段是安全的。
+- **为什么不是上游原版 1.6.0 xwebd？** 1.6.0 对整个局域网开放无认证 8080，是安全风险。回环版仅绑定 `127.0.0.1`，小智对话功能相同，代价是激活码/状态只能通过 USB ADB 读取。
+- **能只听歌/看电视/接校园网吗？** 不能，本包故意不包含这些组件。本包只解决小智语音对话（纯对话版）；`sair 4.2.6` 二进制虽含音乐播放相关代码路径，但本包不部署、不配置任何播放器/agent 服务；不要混装 `music-web`、`sair_agent`、`ipgw_boot.sh`、`dsh_disp`、launcher 等。
 - **能远程用浏览器打开 8080 管理页吗？** 回环版故意不对外监听；远程软件调试需要 SSH/ADB 转发等另行设计，不在本包范围。
 - **会不会变砖？** 只写 `/var/upgrade` 用户态，不动 rootfs/分区表/bootloader；最坏情况是 `/var/upgrade` 文件损坏或被看门狗清理，原厂 `/usr/bin/sair` 仍在。**但没有任何原厂全量线刷镜像/救砖包**；不要写原始 NAND 分区、不要使用来历不明固件包。请务必保留备份。
-- **为什么 README 说 `4.1.5 + 1.6.3-loopback` 必须上机验收？** 上游 1.6.3（绑定 0.0.0.0）与 `sair 4.1.5` 历史实测可用；回环版只改了一行监听地址，但这一组合未在每台新机/新批次上逐台预验证，因此以你实际 `Verify` 与对话结果为准。若回环版在 G3 失败，请保留证据按回滚处理，不要硬刷。
+- **为什么 README 说 `4.2.6 + 1.6.3-loopback` 仍必须逐台上机验收？** `sair 4.2.6 + xwebd 1.6.3-loopback` 是历史设备上实际运行过的小智核心组合（该设备上另外叠加的校园网/播放器/agent/AI 副屏已全部剔除，不在本包）；回环版相对上游 1.6.3 只改了监听地址。但不同机器/批次/Wi-Fi 环境各不相同，本包未向任何新设备写入过，因此以你实际 `Verify` 与对话结果为准。若回环版在 G3 失败，请保留证据按回滚处理，不要硬刷。
 
 ---
 
 ## 11. 来源、许可与安全
 
-- `sair 4.1.5`、`boot_watchdog.sh`、`test.sh`、`use_limit_exhausted.mp3` 来自开源项目 [moyu929/xiaozhi-zhiban](https://github.com/moyu929/xiaozhi-zhiban)（MIT License）。
-- `xwebd 1.6.3-loopback` 来自 [tojoevan/xiaozhi-zhiban-1x](https://github.com/tojoevan/xiaozhi-zhiban-1x) 1.6.3 源码的本地静态构建，相对上游仅把监听地址改为 `127.0.0.1`（MIT License）。
+- `sair 4.2.6` 来自 [tojoevan/xiaozhi-zhiban-1x](https://github.com/tojoevan/xiaozhi-zhiban-1x) main `a09991b`（MIT License；该项目基于 [moyu929/xiaozhi-zhiban](https://github.com/moyu929/xiaozhi-zhiban)）。
+- `xwebd 1.6.3-loopback` 来自 tojoevan/xiaozhi-zhiban-1x 1.6.3 源码的本地静态构建，相对上游仅把监听地址改为 `127.0.0.1`（MIT License）。
+- `boot_watchdog.sh`、`test.sh`、`use_limit_exhausted.mp3` 来自上游/本包既有的加固初始件（上游 moyu929/xiaozhi-zhiban，MIT License）。
 - 本仓库的文档、打包与 `deploy.ps1` 同样采用 MIT License（见根目录 `LICENSE`）；上游二进制/代码版权归其作者。
 - 不包含原厂专有固件镜像、不包含 DUI 授权补丁/闭源库、不包含第三方未知预编译包或任何账号凭据。
 - 本项目与智伴、小智官方无关；请只对你自己拥有处置权的设备使用，并遵守所在地区法律和学校/单位网络规定。
